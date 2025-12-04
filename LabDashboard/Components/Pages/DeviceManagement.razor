@@ -1,0 +1,112 @@
+﻿@page "/devices"
+@inject ISnackbar Snackbar
+
+<PageTitle>设备管理</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">实验室设备列表</MudText>
+<MudText Class="mb-4">在这里管理所有的测试设备信息。</MudText>
+
+<MudDataGrid T="Device" Items="@_devices" Filterable="true" Sortable="true" QuickFilter="@_quickFilter">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">设备</MudText>
+        <MudSpacer />
+        <MudTextField @bind-Value="_searchString" Placeholder="搜索设备..." Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+    </ToolBarContent>
+    <Columns>
+        <PropertyColumn Property="x => x.Id" Title="ID" />
+        <PropertyColumn Property="x => x.Name" Title="设备名称" />
+        <PropertyColumn Property="x => x.Type" Title="设备类型" />
+        <TemplateColumn Title="状态" SortBy="@(new Func<Device, object>(x => x.Status))">
+            <CellTemplate>
+                <MudChip Label="true" Color="@GetStatusColor(context.Item.Status)" Size="Size.Small">@context.Item.Status.ToString()</MudChip>
+            </CellTemplate>
+        </TemplateColumn>
+        <PropertyColumn Property="x => x.ResponsiblePerson" Title="负责人" />
+        <TemplateColumn Title="操作" StickyRight="true">
+            <CellTemplate>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(() => EditDevice(context.Item.Id))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => DeleteDevice(context.Item.Id))" />
+            </CellTemplate>
+        </TemplateColumn>
+    </Columns>
+    <PagerContent>
+        <MudDataGridPager T="Device" />
+    </PagerContent>
+</MudDataGrid>
+
+
+@code {
+    private List<Device> _devices = new();
+    private string _searchString = "";
+
+    // 模拟的设备数据模型
+    public class Device
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Type { get; set; } = "";
+        public DeviceStatus Status { get; set; }
+        public string ResponsiblePerson { get; set; } = "";
+    }
+
+    public enum DeviceStatus { 空闲, 使用中, 维护中, 已预订 }
+
+    // 快速筛选功能
+    private Func<Device, bool> _quickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString))
+            return true;
+
+        if (x.Name.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (x.Type.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (x.ResponsiblePerson.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return false;
+    };
+
+    protected override void OnInitialized()
+    {
+        // --- 模拟数据 ---
+        // 在实际项目中，这些数据应该从数据库异步加载
+        _devices = new List<Device>
+        {
+            new Device { Id = 101, Name = "高低温湿热箱 TH-150", Type = "环境测试", Status = DeviceStatus.空闲, ResponsiblePerson = "工程师A" },
+            new Device { Id = 102, Name = "电池充放电测试仪 CT-4008", Type = "电性能测试", Status = DeviceStatus.使用中, ResponsiblePerson = "工程师B" },
+            new Device { Id = 103, Name = "振动测试台 ES-6", Type = "力学测试", Status = DeviceStatus.已预订, ResponsiblePerson = "工程师C" },
+            new Device { Id = 104, Name = "盐雾腐蚀试验箱 YW-270", Type = "环境测试", Status = DeviceStatus.维护中, ResponsiblePerson = "工程师A" },
+            new Device { Id = 105, Name = "拉力试验机 WDW-50", Type = "力学测试", Status = DeviceStatus.空闲, ResponsiblePerson = "工程师C" },
+        };
+    }
+
+    // 根据状态返回不同的颜色
+    private Color GetStatusColor(DeviceStatus status)
+    {
+        return status switch
+        {
+            DeviceStatus.空闲 => Color.Success,
+            DeviceStatus.使用中 => Color.Primary,
+            DeviceStatus.已预订 => Color.Info,
+            DeviceStatus.维护中 => Color.Warning,
+            _ => Color.Default
+        };
+    }
+
+    // 模拟的编辑和删除操作
+    private void EditDevice(int id)
+    {
+        Snackbar.Add($"演示：点击了编辑设备 ID: {id}", Severity.Info);
+        // 实际项目中：会弹出一个对话框或跳转到编辑页面
+    }
+
+    private void DeleteDevice(int id)
+    {
+        Snackbar.Add($"演示：点击了删除设备 ID: {id}", Severity.Warning);
+        // 实际项目中：会弹出一个确认对话框，然后调用服务删除数据
+    }
+}

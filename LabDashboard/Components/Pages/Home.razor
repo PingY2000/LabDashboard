@@ -1,0 +1,113 @@
+﻿@page "/"
+
+<PageTitle>看板首页</PageTitle>
+
+<MudGrid Spacing="3">
+    @* 第一行：关键指标卡片 *@
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4" Elevation="3">
+            <MudText Typo="Typo.h3">@_totalDevices</MudText>
+            <MudText Typo="Typo.subtitle1">设备总数</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4 mud-theme-primary-text" Elevation="3">
+            <MudText Typo="Typo.h3">@_ongoingTests</MudText>
+            <MudText Typo="Typo.subtitle1">进行中测试</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4 mud-theme-warning-text" Elevation="3">
+            <MudText Typo="Typo.h3">@_pendingRequests</MudText>
+            <MudText Typo="Typo.subtitle1">待处理申请</MudText>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4 mud-theme-success-text" Elevation="3">
+            <MudText Typo="Typo.h3">@_completedToday</MudText>
+            <MudText Typo="Typo.subtitle1">今日已完成</MudText>
+        </MudPaper>
+    </MudItem>
+
+    @* 第二行：简化的任务看板 *@
+    <MudItem xs="12">
+        <MudText Typo="Typo.h5" Class="mb-4">测试任务看板</MudText>
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="4">
+                <MudPaper Class="pa-4" Elevation="2">
+                    <MudText Typo="Typo.h6" Class="mb-2">待排期 (To Do)</MudText>
+                    @foreach (var task in _tasks.Where(t => t.Status == "Todo"))
+                    {
+                        <MudCard Class="mb-2">
+                            <MudCardContent>
+                                <MudText Typo="Typo.body1">@task.Title</MudText>
+                                <MudText Typo="Typo.caption">项目: @task.Project</MudText>
+                            </MudCardContent>
+                        </MudCard>
+                    }
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudPaper Class="pa-4" Elevation="2">
+                    <MudText Typo="Typo.h6" Class="mb-2">测试中 (In Progress)</MudText>
+                    @foreach (var task in _tasks.Where(t => t.Status == "InProgress"))
+                    {
+                        <MudCard Class="mb-2">
+                            <MudCardContent>
+                                <MudText Typo="Typo.body1">@task.Title</MudText>
+                                <MudText Typo="Typo.caption">项目: @task.Project</MudText>
+                            </MudCardContent>
+                        </MudCard>
+                    }
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudPaper Class="pa-4" Elevation="2">
+                    <MudText Typo="Typo.h6" Class="mb-2">已完成 (Done)</MudText>
+                    @foreach (var task in _tasks.Where(t => t.Status == "Done"))
+                    {
+                        <MudCard Class="mb-2">
+                            <MudCardContent>
+                                <MudText Typo="Typo.body1">@task.Title</MudText>
+                                <MudText Typo="Typo.caption">项目: @task.Project</MudText>
+                            </MudCardContent>
+                        </MudCard>
+                    }
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+</MudGrid>
+
+@code {
+    // --- 模拟数据 ---
+    // 在实际项目中, 这些数据应该从服务(Service)中异步加载
+    private int _totalDevices = 28;
+    private int _ongoingTests = 6;
+    private int _pendingRequests = 4;
+    private int _completedToday = 2;
+
+    private List<TestTask> _tasks = new();
+
+    // 模拟的任务数据模型
+    private class TestTask
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = "";
+        public string Project { get; set; } = "";
+        public string Status { get; set; } = ""; // Todo, InProgress, Done
+    }
+
+    protected override void OnInitialized()
+    {
+        // 初始化模拟任务列表
+        _tasks = new List<TestTask>
+        {
+            new TestTask { Id = 1, Title = "新电池循环寿命测试", Project = "Project Phoenix", Status = "Todo" },
+            new TestTask { Id = 2, Title = "电机过载耐久性验证", Project = "Project Eagle", Status = "InProgress" },
+            new TestTask { Id = 3, Title = "外壳盐雾腐蚀测试", Project = "Project Griffin", Status = "InProgress" },
+            new TestTask { Id = 4, Title = "显示屏高温老化", Project = "Project Phoenix", Status = "Todo" },
+            new TestTask { Id = 5, Title = "跌落测试 - 样机A", Project = "Project Griffin", Status = "Done" },
+        };
+    }
+}

@@ -1,0 +1,62 @@
+﻿@page "/planning"
+
+<PageTitle>排期日历</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">设备使用规划</MudText>
+
+<MudAlert Severity="Severity.Info" Class="mb-4">
+    <strong>功能说明:</strong> 此页面用于以日历或甘特图的形式，可视化展示所有测试设备的预订和使用计划。
+    为了实现最佳的交互体验，我们推荐在此处集成专业的甘特图组件，例如:
+    <ul>
+        <li><a href="https://blazor.radzen.com/gantt" target="_blank">Radzen Blazor Gantt</a></li>
+        <li><a href="https://blazor.syncfusion.com/demos/gantt-chart/overview" target="_blank">Syncfusion Blazor Gantt</a></li>
+    </ul>
+</MudAlert>
+
+<MudText Typo="Typo.h5" Class="mb-2">近期排期预览</MudText>
+<MudSimpleTable Elevation="2" Hover="true">
+    <thead>
+        <tr>
+            <th>设备名称</th>
+            <th>预定项目</th>
+            <th>开始时间</th>
+            <th>结束时间</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var booking in _bookings)
+        {
+            <tr>
+                <td>@booking.DeviceName</td>
+                <td>@booking.ProjectName</td>
+                <td>@booking.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@booking.EndTime.ToString("yyyy-MM-dd HH:mm")</td>
+            </tr>
+        }
+    </tbody>
+</MudSimpleTable>
+
+@code {
+    private List<Booking> _bookings = new();
+
+    // 模拟的排期数据模型
+    public class Booking
+    {
+        public string DeviceName { get; set; } = "";
+        public string ProjectName { get; set; } = "";
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+    }
+
+    protected override void OnInitialized()
+    {
+        // --- 模拟数据 ---
+        var today = DateTime.Today;
+        _bookings = new List<Booking>
+        {
+            new Booking { DeviceName = "电池充放电测试仪 CT-4008", ProjectName = "Project Eagle", StartTime = today.AddHours(9), EndTime = today.AddDays(2).AddHours(18) },
+            new Booking { DeviceName = "振动测试台 ES-6", ProjectName = "Project Griffin", StartTime = today.AddDays(1).AddHours(10), EndTime = today.AddDays(1).AddHours(16) },
+            new Booking { DeviceName = "高低温湿热箱 TH-150", ProjectName = "Project Phoenix", StartTime = today.AddDays(3).AddHours(9), EndTime = today.AddDays(5).AddHours(12) },
+        };
+    }
+}
