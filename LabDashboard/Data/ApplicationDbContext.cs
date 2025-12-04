@@ -1,8 +1,9 @@
+// Data/ApplicationDbContext.cs
+using LabDashboard.App.Models; // 引入你的模型命名空间
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using LabDashboard.App.Models; // 引入你的模型命名空间
 
-namespace LabDashboard.App.Data
+namespace LabDashboard.Data
 {
     // 注意这里的泛型参数改为了 ApplicationUser
     public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
